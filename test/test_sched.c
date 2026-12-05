@@ -22,6 +22,16 @@ int main(void) {
         sched_add(i);
     }
     assert(sched_add(9) == -1);
+
+    /* time slice: switch every 3 ticks */
+    sched_init();
+    sched_add(1);
+    sched_add(2);
+    sched_set_slice(3);
+    assert(sched_tick() == 0);   /* tick 1: keep running */
+    assert(sched_tick() == 0);   /* tick 2: keep running */
+    assert(sched_tick() == 1);   /* tick 3: time to switch */
+    assert(sched_tick() == 0);   /* counter restarted */
     
     return 0;
 }
