@@ -1,4 +1,5 @@
 #include <assert.h>
+#include <stddef.h>
 #include <stdint.h>
 #include "../lib/pmm.h"
 
@@ -16,5 +17,11 @@ int main(void) {
 
     pmm_free(a);
     assert(pmm_alloc() == a);   /* freed page is reused */
+
+
+    void *c = pmm_alloc();
+    void *d = pmm_alloc();
+    assert(c && d);
+    assert(pmm_alloc() == NULL);
     return 0;
 }
