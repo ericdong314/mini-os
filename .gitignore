@@ -1,0 +1,13 @@
+# Ignore everything
+*
+
+# Unignore directories (so Git can traverse them)
+!*/
+
+# Unignore all files with an extension
+!*.*
+
+# Explicitly unignore extensionless text files you want to keep
+!Makefile
+!LICENSE
+!README
