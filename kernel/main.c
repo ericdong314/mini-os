@@ -1,9 +1,10 @@
+#include "../lib/sched.h"
+
 #define UART0 0x10000000UL
 #define FINISHER 0x100000UL
 #define CLINT_MTIMECMP 0x2004000UL
 #define CLINT_MTIME 0x200BFF8UL
 
-static volatile int ticked;
 extern void trap_vector(void);
 
 
@@ -20,11 +21,19 @@ static void uart_puts(const char *s) {
         uart_putc(*s++);
 }
 
+static volatile int switches;
 
 void trap_handler(void) {
-    *(volatile unsigned long *)CLINT_MTIMECMP = ~0UL;
+    unsigned long now = *(volatile unsigned long *)CLINT_MTIME;
+    *(volatile unsigned long *)CLINT_MTIMECMP = now + 100000;
     uart_puts("tick\n");
-    ticked = 1;
+    if (sched_tick()) {
+        int id = sched_next();
+        uart_puts("switch to ");
+        uart_putc('0' + id);
+        uart_putc('\n');
+        switches++;
+    }
 }
 
 static void timer_init(void) {
@@ -37,8 +46,12 @@ static void timer_init(void) {
 
 void main(void) {
     uart_puts("hello\n");
+    sched_init();
+    sched_add(1);
+    sched_add(2);
+    sched_set_slice(2);
     timer_init();
-    while (!ticked) ;
+    while (switches < 2) ;
     qemu_exit();
     for (;;) ;
 }

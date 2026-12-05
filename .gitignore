@@ -12,4 +12,6 @@
 !LICENSE
 !README
 
+# Ignore these
 *.elf
+out.txt
