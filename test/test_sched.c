@@ -33,5 +33,15 @@ int main(void) {
     assert(sched_tick() == 1);   /* tick 3: time to switch */
     assert(sched_tick() == 0);   /* counter restarted */
     
+    /* accessor */
+    sched_init();
+    sched_add(7);
+    sched_add(8);
+    assert(sched_current() == -1);
+    sched_next();
+    assert(sched_current() == 7);
+    sched_next();
+    assert(sched_current() == 8);
+    
     return 0;
 }

@@ -16,6 +16,10 @@ void sched_init(void) {
     elapsed = 0;
 }
 
+int sched_current(void) {
+    return cur < 0 ? -1 : tasks[cur];
+}
+
 int sched_add(int task_id) {
     if (count == MAX_TASKS)
         return -1;
