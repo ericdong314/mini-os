@@ -16,14 +16,18 @@ kernel.elf: kernel/entry.S kernel/trap.S kernel/main.c lib/sched.c kernel/kernel
 	$(CC_RV) $(RVFLAGS) -o $@ kernel/entry.S kernel/trap.S kernel/main.c lib/sched.c
 
 
-test: test/test_pmm test/test_sched
+test: test/test_pmm test/test_sched test/test_trap
 	./test/test_pmm
 	./test/test_sched
+	./test/test_trap
 
 test/test_pmm: test/test_pmm.c lib/pmm.c
 	gcc -Wall -o $@ $^
 
 test/test_sched: test/test_sched.c lib/sched.c
+	gcc -Wall -o $@ $^
+
+test/test_trap: test/test_trap.c lib/trap.c
 	gcc -Wall -o $@ $^
 
 clean:

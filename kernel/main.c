@@ -56,7 +56,7 @@ unsigned long *trap_handler(unsigned long *frame) {
     int cur_task = sched_current();
     if (cur_task < 0)
         switch_now = 1;
-    else 
+    else
         task_sp[cur_task] = frame;
     if (switch_now)
         cur_task = sched_next();
