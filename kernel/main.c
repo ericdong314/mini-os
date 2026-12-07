@@ -51,7 +51,6 @@ static void task_b(void) {
 unsigned long *trap_handler(unsigned long *frame) {
     unsigned long now = *(volatile unsigned long *)CLINT_MTIME;
     *(volatile unsigned long *)CLINT_MTIMECMP = now + 100000;
-    uart_puts("tick\n");
     int switch_now = sched_tick();
     int cur_task = sched_current();
     if (cur_task < 0)

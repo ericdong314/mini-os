@@ -6,8 +6,7 @@ RVFLAGS = -Wall -ffreestanding -nostdlib -fno-pie -no-pie -mcmodel=medany -mno-r
 all: test qemu-test
 
 qemu-test: kernel.elf
-	timeout --foreground 10 qemu-system-riscv64 -machine virt -bios none -kernel kernel.elf -nographic -smp 1 > out.txt; \
-	if grep -q hello out.txt && grep -q tick out.txt && grep -q "task A" out.txt && grep -q "task B" out.txt; then echo PASS; else echo FAIL; cat out.txt; exit 1; fi
+	sh test/qemu_test.sh
 
 run: kernel.elf
 	qemu-system-riscv64 -machine virt -bios none -kernel kernel.elf -nographic -smp 1
