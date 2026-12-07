@@ -1,15 +1,17 @@
 #include <stddef.h>
 #include "../lib/sched.h"
 #include "../lib/trap.h"
+#include "../lib/pmm.h"
 
 #define UART0 0x10000000UL
 #define FINISHER 0x100000UL
 #define CLINT_MTIMECMP 0x2004000UL
 #define CLINT_MTIME 0x200BFF8UL
-
 #define STACK_SIZE 4096
 #define FRAME_SIZE 256
+#define RAM_END 0x88000000UL
 
+extern char _end[];
 extern void trap_vector(void);
 
 
@@ -27,13 +29,17 @@ static void uart_puts(const char *s) {
 }
 
 
-static char stacks[2][STACK_SIZE] __attribute__((aligned(16)));
 static struct task tasks[2];
-static int next_slot = 0;
+static int next_slot;
 
 static void task_create(int id, void (*entry)(void)) {
+    char *stack = pmm_alloc();
+    if (!stack) {
+        uart_puts("out of memory\n");
+        for (;;) ;
+    }
     int slot = next_slot++;
-    unsigned long *frame = (unsigned long *)(stacks[slot] + STACK_SIZE - FRAME_SIZE);
+    unsigned long *frame = (unsigned long *)(stack + STACK_SIZE - FRAME_SIZE);
     for (int i = 0; i < 32; i++)
         frame[i] = 0;
     frame[0] = (unsigned long)entry;
@@ -95,6 +101,7 @@ static void timer_init(void) {
 
 void main(void) {
     uart_puts("hello\n");
+    pmm_init(_end, (void *)RAM_END);
     sched_init();
     task_create(1280523264, task_a);
     task_create(1280523265, task_b);
