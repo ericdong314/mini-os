@@ -1,8 +1,9 @@
+#include <stddef.h>
 #include "sched.h"
 
 #define MAX_TASKS 8
 
-static int tasks[MAX_TASKS];
+static struct task *tasks[MAX_TASKS];
 static int count;
 static int cur;
 
@@ -16,20 +17,20 @@ void sched_init(void) {
     elapsed = 0;
 }
 
-int sched_current(void) {
-    return cur < 0 ? -1 : tasks[cur];
+struct task *sched_current(void) {
+    return cur < 0 ? NULL : tasks[cur];
 }
 
-int sched_add(int task_id) {
+int sched_add(struct task *t) {
     if (count == MAX_TASKS)
         return -1;
-    tasks[count++] = task_id;
+    tasks[count++] = t;
     return 0;
 }
 
-int sched_next(void) {
+struct task *sched_next(void) {
     if (count == 0)
-        return -1;
+        return NULL;
     cur = (cur + 1) % count;
     return tasks[cur];
 }

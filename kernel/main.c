@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include "../lib/sched.h"
 #include "../lib/trap.h"
 
@@ -27,14 +28,18 @@ static void uart_puts(const char *s) {
 
 
 static char stacks[2][STACK_SIZE] __attribute__((aligned(16)));
-static unsigned long *task_sp[2];
+static struct task tasks[2];
+static int next_slot = 0;
 
 static void task_create(int id, void (*entry)(void)) {
-    unsigned long *frame = (unsigned long *)(stacks[id] + STACK_SIZE - FRAME_SIZE);
+    int slot = next_slot++;
+    unsigned long *frame = (unsigned long *)(stacks[slot] + STACK_SIZE - FRAME_SIZE);
     for (int i = 0; i < 32; i++)
         frame[i] = 0;
     frame[0] = (unsigned long)entry;
-    task_sp[id] = frame;
+    tasks[slot].id = id;
+    tasks[slot].sp = frame;
+    sched_add(&tasks[slot]);
 }
 
 static void task_a(void) {
@@ -64,14 +69,14 @@ unsigned long *trap_handler(unsigned long *frame) {
         unsigned long now = *(volatile unsigned long *)CLINT_MTIME;
         *(volatile unsigned long *)CLINT_MTIMECMP = now + 100000;
         int switch_now = sched_tick();
-        int cur_task = sched_current();
-        if (cur_task < 0)
+        struct task *cur_task = sched_current();
+        if (cur_task == NULL)
             switch_now = 1;
         else
-            task_sp[cur_task] = frame;
+            cur_task->sp = frame;
         if (switch_now)
             cur_task = sched_next();
-        return task_sp[cur_task];
+        return cur_task->sp;
     }
 
     default:
@@ -79,6 +84,7 @@ unsigned long *trap_handler(unsigned long *frame) {
         for (;;) ;
     }
 }
+
 static void timer_init(void) {
     unsigned long now = *(volatile unsigned long *)CLINT_MTIME;
     *(volatile unsigned long *)CLINT_MTIMECMP = now + 100000;
@@ -89,11 +95,9 @@ static void timer_init(void) {
 
 void main(void) {
     uart_puts("hello\n");
-    task_create(0, task_a);
-    task_create(1, task_b);
     sched_init();
-    sched_add(0);
-    sched_add(1);
+    task_create(1280523264, task_a);
+    task_create(1280523265, task_b);
     sched_set_slice(1);
     timer_init();
     for (;;) ;

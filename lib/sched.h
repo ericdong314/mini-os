@@ -1,11 +1,17 @@
 #ifndef SCHED_H
 #define SCHED_H
 
-void sched_init(void);
-int sched_current(void);
-int sched_add(int task_id);
-int sched_next(void);
+struct task {
+    int id;
+    unsigned long *sp;
+};
 
+
+void sched_init(void);
+int sched_add(struct task *t);
+struct task *sched_current(void);
+struct task *sched_next(void);
 void sched_set_slice(int ticks);
 int sched_tick(void);
+
 #endif

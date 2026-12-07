@@ -1,32 +1,36 @@
 #include <assert.h>
+#include <stddef.h>
 #include "../lib/sched.h"
 
 int main(void) {
-    sched_init();
-    sched_add(10);
-    sched_add(20);
-    sched_add(30);
+    struct task a = { .id = 1 }, b = { .id = 2 }, c = { .id = 3 };
 
-    assert(sched_next() == 10);
-    assert(sched_next() == 20);
-    assert(sched_next() == 30);
-    assert(sched_next() == 10);   /* wraps around */
+    sched_init();
+    sched_add(&a);
+    sched_add(&b);
+    sched_add(&c);
+
+    assert(sched_next() == &a);
+    assert(sched_next() == &b);
+    assert(sched_next() == &c);
+    assert(sched_next() == &a);   /* wraps around */
 
     /* empty scheduler */
     sched_init();
-    assert(sched_next() == -1);
+    assert(sched_next() == NULL);
 
     /* full scheduler */
+    struct task many[10];
     sched_init();
     for (int i = 0; i < 9; i++) {
-        sched_add(i);
+        sched_add(&many[i]);
     }
-    assert(sched_add(9) == -1);
+    assert(sched_add(&many[9]) == -1);
 
     /* time slice: switch every 3 ticks */
     sched_init();
-    sched_add(1);
-    sched_add(2);
+    sched_add(&a);
+    sched_add(&b);
     sched_set_slice(3);
     assert(sched_tick() == 0);   /* tick 1: keep running */
     assert(sched_tick() == 0);   /* tick 2: keep running */
@@ -35,13 +39,13 @@ int main(void) {
     
     /* accessor */
     sched_init();
-    sched_add(7);
-    sched_add(8);
-    assert(sched_current() == -1);
+    sched_add(&a);
+    sched_add(&b);
+    assert(sched_current() == NULL);
     sched_next();
-    assert(sched_current() == 7);
+    assert(sched_current() == &a);
     sched_next();
-    assert(sched_current() == 8);
+    assert(sched_current() == &b);
     
     return 0;
 }

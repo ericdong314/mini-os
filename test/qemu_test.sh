@@ -3,6 +3,7 @@
 expected="hello
 task A
 task B
+back to task A
 syscall"
 
 timeout --foreground 10 qemu-system-riscv64 -machine virt -bios none \
