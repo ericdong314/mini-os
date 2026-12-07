@@ -1,4 +1,5 @@
 #include "../lib/sched.h"
+#include "../lib/trap.h"
 
 #define UART0 0x10000000UL
 #define FINISHER 0x100000UL
@@ -38,6 +39,8 @@ static void task_create(int id, void (*entry)(void)) {
 
 static void task_a(void) {
     uart_puts("task A\n");
+    asm volatile("ecall");
+    uart_puts("back to task A\n");
     for (;;) ;
 }
 
@@ -47,21 +50,35 @@ static void task_b(void) {
     for (;;) ;
 }
 
-
 unsigned long *trap_handler(unsigned long *frame) {
-    unsigned long now = *(volatile unsigned long *)CLINT_MTIME;
-    *(volatile unsigned long *)CLINT_MTIMECMP = now + 100000;
-    int switch_now = sched_tick();
-    int cur_task = sched_current();
-    if (cur_task < 0)
-        switch_now = 1;
-    else
-        task_sp[cur_task] = frame;
-    if (switch_now)
-        cur_task = sched_next();
-    return task_sp[cur_task];
-}
+    unsigned long cause;
+    asm volatile("csrr %0, mcause" : "=r"(cause));
 
+    switch (trap_kind(cause)) {
+    case TRAP_ECALL:
+        uart_puts("syscall\n");
+        frame[0] += 4;
+        return frame;
+
+    case TRAP_TIMER: {
+        unsigned long now = *(volatile unsigned long *)CLINT_MTIME;
+        *(volatile unsigned long *)CLINT_MTIMECMP = now + 100000;
+        int switch_now = sched_tick();
+        int cur_task = sched_current();
+        if (cur_task < 0)
+            switch_now = 1;
+        else
+            task_sp[cur_task] = frame;
+        if (switch_now)
+            cur_task = sched_next();
+        return task_sp[cur_task];
+    }
+
+    default:
+        uart_puts("unknown trap\n");
+        for (;;) ;
+    }
+}
 static void timer_init(void) {
     unsigned long now = *(volatile unsigned long *)CLINT_MTIME;
     *(volatile unsigned long *)CLINT_MTIMECMP = now + 100000;

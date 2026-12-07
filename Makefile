@@ -11,8 +11,8 @@ qemu-test: kernel.elf
 run: kernel.elf
 	qemu-system-riscv64 -machine virt -bios none -kernel kernel.elf -nographic -smp 1
 
-kernel.elf: kernel/entry.S kernel/trap.S kernel/main.c lib/sched.c kernel/kernel.ld
-	$(CC_RV) $(RVFLAGS) -o $@ kernel/entry.S kernel/trap.S kernel/main.c lib/sched.c
+kernel.elf: kernel/entry.S kernel/trap.S kernel/main.c lib/sched.c lib/trap.c kernel/kernel.ld
+	$(CC_RV) $(RVFLAGS) -o $@ kernel/entry.S kernel/trap.S kernel/main.c lib/sched.c lib/trap.c
 
 
 test: test/test_pmm test/test_sched test/test_trap
