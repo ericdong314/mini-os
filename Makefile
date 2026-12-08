@@ -11,8 +11,11 @@ qemu-test: kernel.elf
 run: kernel.elf
 	qemu-system-riscv64 -machine virt -bios none -kernel kernel.elf -nographic -smp 1
 
-kernel.elf: kernel/entry.S kernel/trap.S kernel/main.c lib/sched.c lib/trap.c lib/pmm.c kernel/kernel.ld
-	$(CC_RV) $(RVFLAGS) -o $@ kernel/entry.S kernel/trap.S kernel/main.c lib/sched.c lib/trap.c lib/pmm.c
+HDRS = $(wildcard lib/*.h kernel/*.h)
+KSRC = kernel/entry.S kernel/trap.S kernel/main.c lib/sched.c lib/trap.c lib/pmm.c
+
+kernel.elf: $(KSRC) $(HDRS) kernel/kernel.ld
+	$(CC_RV) $(RVFLAGS) -o $@ $(KSRC)
 
 
 test: test/test_pmm test/test_sched test/test_trap
@@ -20,14 +23,14 @@ test: test/test_pmm test/test_sched test/test_trap
 	./test/test_sched
 	./test/test_trap
 
-test/test_pmm: test/test_pmm.c lib/pmm.c
-	gcc -Wall -o $@ $^
+test/test_pmm: test/test_pmm.c lib/pmm.c $(HDRS)
+	gcc -Wall -o $@ $(filter %.c,$^)
 
-test/test_sched: test/test_sched.c lib/sched.c
-	gcc -Wall -o $@ $^
+test/test_sched: test/test_sched.c lib/sched.c $(HDRS)
+	gcc -Wall -o $@ $(filter %.c,$^)
 
-test/test_trap: test/test_trap.c lib/trap.c
-	gcc -Wall -o $@ $^
+test/test_trap: test/test_trap.c lib/trap.c $(HDRS)
+	gcc -Wall -o $@ $(filter %.c,$^)
 
 clean:
-	rm -f kernel.elf out.txt test/test_pmm test/test_sched
+	rm -f kernel.elf out.txt test/test_pmm test/test_sched test/test_trap

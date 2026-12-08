@@ -1,6 +1,7 @@
 #! /bin/sh
 
 expected="hello
+too many tasks
 task A
 task B
 back to task A

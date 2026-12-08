@@ -2,6 +2,7 @@
 #include "../lib/sched.h"
 #include "../lib/trap.h"
 #include "../lib/pmm.h"
+#include "../lib/defs.h"
 
 #define UART0 0x10000000UL
 #define FINISHER 0x100000UL
@@ -29,16 +30,20 @@ static void uart_puts(const char *s) {
 }
 
 
-static struct task tasks[2];
+static struct task tasks[MAX_TASKS];
 static int next_slot;
 
 static void task_create(int id, void (*entry)(void)) {
+    if (next_slot >= MAX_TASKS) {
+        uart_puts("too many tasks\n");
+        return;
+    }
+    int slot = next_slot++;
     char *stack = pmm_alloc();
     if (!stack) {
         uart_puts("out of memory\n");
         for (;;) ;
     }
-    int slot = next_slot++;
     unsigned long *frame = (unsigned long *)(stack + STACK_SIZE - FRAME_SIZE);
     for (int i = 0; i < 32; i++)
         frame[i] = 0;
@@ -105,6 +110,8 @@ void main(void) {
     sched_init();
     task_create(1280523264, task_a);
     task_create(1280523265, task_b);
+    task_create(1280523266, task_a);
+    task_create(1280523267, task_b);
     sched_set_slice(1);
     timer_init();
     for (;;) ;

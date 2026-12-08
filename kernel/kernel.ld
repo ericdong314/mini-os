@@ -7,7 +7,7 @@ SECTIONS {
     .text   : { *(.text.entry) *(.text .text.*) }
     .rodata : { *(.rodata .rodata.*) }
     .data   : { *(.data .data.*) }
+    .bss    : { *(.bss .bss.*) *(COMMON) }
     . = ALIGN(4096);
     _end = .;
-    .bss    : { *(.bss .bss.*) *(COMMON) }
 }

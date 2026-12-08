@@ -1,7 +1,7 @@
 #include <stddef.h>
 #include "sched.h"
+#include "defs.h"
 
-#define MAX_TASKS 8
 
 static struct task *tasks[MAX_TASKS];
 static int count;
