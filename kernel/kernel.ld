@@ -7,7 +7,11 @@ SECTIONS {
     .text   : { *(.text.entry) *(.text .text.*) }
     .rodata : { *(.rodata .rodata.*) }
     .data   : { *(.data .data.*) }
-    .bss    : { *(.bss .bss.*) *(COMMON) }
+    .bss    : { . = ALIGN(8);
+                _bss_start = .;
+                *(.bss .bss.*) *(COMMON)
+                . = ALIGN(8);
+                _bss_end = .; }
     . = ALIGN(4096);
     _end = .;
 }

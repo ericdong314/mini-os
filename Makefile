@@ -1,5 +1,5 @@
 CC_RV = riscv64-linux-gnu-gcc
-RVFLAGS = -Wall -ffreestanding -nostdlib -fno-pie -no-pie -mcmodel=medany -mno-relax -Wl,--build-id=none -T kernel/kernel.ld
+RVFLAGS = -Wall -ffreestanding -nostdlib -fno-pie -no-pie -mcmodel=medany -mno-relax -Wl,--build-id=none -T kernel/kernel.ld -D DIRTY_BSS
 
 .PHONY: all test run qemu-test clean
 

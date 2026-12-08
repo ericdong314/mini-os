@@ -1,6 +1,7 @@
 #! /bin/sh
 
 expected="hello
+bss zeroed
 too many tasks
 task A
 task B

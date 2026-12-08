@@ -104,8 +104,12 @@ static void timer_init(void) {
     asm volatile("csrs mstatus, %0" :: "r"(1 << 3));
 }
 
+static int canary;
+
 void main(void) {
     uart_puts("hello\n");
+    if (canary == 0)
+        uart_puts("bss zeroed\n");
     pmm_init(_end, (void *)RAM_END);
     sched_init();
     task_create(1280523264, task_a);
