@@ -53,17 +53,51 @@ static void task_create(int id, void (*entry)(void)) {
     sched_add(&tasks[slot]);
 }
 
+static inline void fill_regs_a(void) {
+    asm volatile(
+        ".irp reg, t0, t1, t2, t3, t4, t5, t6, "
+        "a0, a1, a2, a3, a4, a5, a6, a7, "
+        "s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, ra\n"
+        "li \\reg, 0xAAAAAAAAAAAAAAAA\n"
+        ".endr\n"
+        :
+        :
+        : "t0","t1","t2","t3","t4","t5","t6",
+          "a0","a1","a2","a3","a4","a5","a6","a7",
+          "s1","s2","s3","s4","s5","s6","s7","s8","s9","s10","s11","ra"
+    );
+}
+
+static inline void fill_regs_b(void) {
+    asm volatile(
+        ".irp reg, t0, t1, t2, t3, t4, t5, t6, "
+        "a0, a1, a2, a3, a4, a5, a6, a7, "
+        "s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, ra\n"
+        "li \\reg, 0xBBBBBBBBBBBBBBBB\n"
+        ".endr\n"
+        :
+        :
+        : "t0","t1","t2","t3","t4","t5","t6",
+          "a0","a1","a2","a3","a4","a5","a6","a7",
+          "s1","s2","s3","s4","s5","s6","s7","s8","s9","s10","s11","ra"
+    );
+}
+
 static void task_a(void) {
     uart_puts("task A\n");
-    asm volatile("ecall");
-    uart_puts("back to task A\n");
-    for (;;) ;
+    // asm volatile("ecall");
+    // uart_puts("back to task A\n");
+    for (;;) {
+        fill_regs_a();
+    };
 }
 
 static void task_b(void) {
     uart_puts("task B\n");
-    qemu_exit();
-    for (;;) ;
+    // qemu_exit();
+    for (;;) {
+        fill_regs_b();
+    }
 }
 
 unsigned long *trap_handler(unsigned long *frame) {
@@ -114,8 +148,8 @@ void main(void) {
     sched_init();
     task_create(1280523264, task_a);
     task_create(1280523265, task_b);
-    task_create(1280523266, task_a);
-    task_create(1280523267, task_b);
+    // task_create(1280523266, task_a);
+    // task_create(1280523267, task_b);
     sched_set_slice(1);
     timer_init();
     for (;;) ;
