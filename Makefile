@@ -1,5 +1,5 @@
 CC_RV = riscv64-linux-gnu-gcc
-RVFLAGS = -Wall -ffreestanding -nostdlib -fno-pie -no-pie -mcmodel=medany -mno-relax -Wl,--build-id=none -T kernel/kernel.ld -D DIRTY_BSS
+RVFLAGS = -Wall -ffreestanding -nostdlib -fno-pie -no-pie -mcmodel=medany -mno-relax -Wl,--build-id=none -T kernel/kernel.ld -D DIRTY_BSS -g
 
 .PHONY: all test run qemu-test clean
 
@@ -10,6 +10,10 @@ qemu-test: kernel.elf
 
 run: kernel.elf
 	qemu-system-riscv64 -machine virt -bios none -kernel kernel.elf -nographic -smp 1
+
+debug: kernel.elf
+	@echo "qemu-ready"
+	qemu-system-riscv64 -machine virt -bios none -kernel kernel.elf -nographic -smp 1 -s -S
 
 HDRS = $(wildcard lib/*.h kernel/*.h)
 KSRC = kernel/entry.S kernel/trap.S kernel/main.c lib/sched.c lib/trap.c lib/pmm.c
