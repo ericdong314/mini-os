@@ -11,4 +11,8 @@ unsigned long vm_index(unsigned long va, int level);
 unsigned long pte_make(unsigned long pa, unsigned long flags);
 unsigned long pte_pa(unsigned long pte);
 
+unsigned long *vm_create(void);
+int vm_map(unsigned long *root, unsigned long va, unsigned long pa, unsigned long flags);
+unsigned long vm_lookup(unsigned long *root, unsigned long va);
+
 #endif
