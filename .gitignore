@@ -15,3 +15,4 @@
 # Ignore these
 *.elf
 out.txt
+.idea

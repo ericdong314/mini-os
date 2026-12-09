@@ -22,10 +22,12 @@ kernel.elf: $(KSRC) $(HDRS) kernel/kernel.ld
 	$(CC_RV) $(RVFLAGS) -o $@ $(KSRC)
 
 
-test: test/test_pmm test/test_sched test/test_trap
+test: test/test_pmm test/test_sched test/test_trap test/test_vm
 	./test/test_pmm
 	./test/test_sched
 	./test/test_trap
+	./test/test_vm
+
 
 test/test_pmm: test/test_pmm.c lib/pmm.c $(HDRS)
 	gcc -Wall -o $@ $(filter %.c,$^)
@@ -36,5 +38,8 @@ test/test_sched: test/test_sched.c lib/sched.c $(HDRS)
 test/test_trap: test/test_trap.c lib/trap.c $(HDRS)
 	gcc -Wall -o $@ $(filter %.c,$^)
 
+test/test_vm: test/test_vm.c lib/vm.c $(HDRS)
+	gcc -Wall -o $@ $(filter %.c,$^)
+	
 clean:
 	rm -f kernel.elf out.txt test/test_pmm test/test_sched test/test_trap
