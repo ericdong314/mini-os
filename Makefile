@@ -41,5 +41,8 @@ test/test_trap: test/test_trap.c lib/trap.c $(HDRS)
 test/test_vm: test/test_vm.c lib/vm.c lib/pmm.c $(HDRS)
 	gcc -Wall -o $@ $(filter %.c,$^)
 
+test/test_vm_debug: test/test_vm.c lib/vm.c lib/pmm.c $(HDRS)
+	gcc -Wall -g -O0 -o $@ $(filter %.c,$^)
+
 clean:
 	rm -f kernel.elf out.txt test/test_pmm test/test_sched test/test_trap
