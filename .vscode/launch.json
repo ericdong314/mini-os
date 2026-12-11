@@ -17,6 +17,16 @@
                     "text": "set architecture riscv:rv64"
                 }
             ]
+        },
+        {
+            "name": "Debug test_vm",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/test/test_vm_debug",
+            "cwd": "${workspaceFolder}",
+            "MIMode": "gdb",
+            "preLaunchTask": "build-test-vm",
+            "stopAtEntry": false
         }
     ]
 }

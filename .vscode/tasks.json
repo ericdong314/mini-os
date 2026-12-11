@@ -1,24 +1,31 @@
 {
-  "version": "2.0.0",
-  "tasks": [
-    {
-      "label": "qemu-debug",
-      "type": "shell",
-      "command": "make -B debug",
-      "isBackground": true,
-      "problemMatcher": {
-        "pattern": { "regexp": "^$" },
-        "background": {
-          "activeOnStart": true,
-          "beginsPattern": "^never-matches$",
-          "endsPattern": "qemu-ready"
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "qemu-debug",
+            "type": "shell",
+            "command": "make -B debug",
+            "isBackground": true,
+            "problemMatcher": {
+                "pattern": {
+                    "regexp": "^$"
+                },
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "^never-matches$",
+                    "endsPattern": "qemu-ready"
+                }
+            }
+        },
+        {
+            "label": "qemu-stop",
+            "type": "shell",
+            "command": "pkill qemu-system-riscv64 || true"
+        },
+        {
+            "label": "build-test-vm",
+            "type": "shell",
+            "command": "make -B test/test_vm_debug"
         }
-      }
-    },
-    {
-      "label": "qemu-stop",
-      "type": "shell",
-      "command": "pkill qemu-system-riscv64 || true"
-    }
-  ]
+    ]
 }
